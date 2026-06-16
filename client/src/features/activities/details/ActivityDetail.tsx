@@ -1,19 +1,20 @@
 import { Card, CardActions, Button, CardContent, CardMedia, Typography } from '@mui/material'
+import { Link, useNavigate, useParams } from 'react-router';
 import { useActivities } from '../../../lib/hooks/useActivities';
 
 type Props = {
-    selectedActivity: Activity;
-    cancelSelectActivity: () => void;
-    openForm: (id: string) => void;
 }
 
-export default function ActivityDetail({ selectedActivity, cancelSelectActivity, openForm }:Props) {
+export default function ActivityDetail({  }:Props) {
 
-  const { activities } = useActivities();
+  const navigate = useNavigate();
+  const { id } = useParams();
 
-  const activity = activities?.find(x => x.id === selectedActivity.id)
+  const { activity, isLoadingActivity } = useActivities(id)
 
-  if (!activity) return <Typography>Loading...</Typography>
+  if (isLoadingActivity) return <Typography>Loading...</Typography>
+
+  if (!activity) return <Typography>Activity not Found</Typography>
 
   return (
     <Card sx={{ borderRadius: 3 }}>
@@ -29,8 +30,8 @@ export default function ActivityDetail({ selectedActivity, cancelSelectActivity,
       </CardContent>
 
       <CardActions>
-        <Button onClick={() => openForm(activity.id)} color='primary'>Edit</Button> 
-        <Button color='inherit' onClick={cancelSelectActivity}>Cancel</Button>
+        <Button component={Link} to={`/manage/${activity.id}`} color='primary'>Edit</Button> 
+        <Button color='inherit' onClick={() => navigate('/activities')}>Cancel</Button>
       </CardActions>
     </Card>
   )

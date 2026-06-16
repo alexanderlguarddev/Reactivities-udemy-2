@@ -1,15 +1,17 @@
 import { Box, Button, Paper, TextField, Typography } from '@mui/material'
 import React, { Activity, type FormEvent } from 'react'
 import { useActivities } from '../../../lib/hooks/useActivities';
+import { useNavigate, useParams, Link } from 'react-router';
 
 type Props = {
-    closeForm: () => void;
-    activity: Activity | undefined;
 }
 
-export default function ActivityForm({ activity, closeForm }:Props) {
+export default function ActivityForm({ }:Props) {
 
-    const { updateActivity, createActivity } = useActivities()
+    const { id } = useParams()
+
+    const { updateActivity, createActivity, activity, isLoadingActivity } = useActivities(id)
+    const navigate = useNavigate()
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -26,17 +28,23 @@ export default function ActivityForm({ activity, closeForm }:Props) {
             data.id = activity.id;
 
             await updateActivity.mutateAsync(data as unknown as Activity);
-        } else {
-            await createActivity.mutateAsync(data as unknown as Activity)
-        }  
 
-        closeForm();
+            navigate(`/activities/${activity.id}`)
+        } else {
+            createActivity.mutate(data as unknown as Activity, {
+                onSuccess: (id) => {
+                    navigate(`/activities/${id}`)
+                }
+            })
+        }  
     }
+
+    if (isLoadingActivity) return <Typography>Loading...</Typography>
 
     return (
         <Paper sx={{ borderRadius: 3, padding: 3 }}>
             <Typography variant='h5' gutterBottom color='primary'>
-                Create Activity
+                {activity? 'Edit' : 'Create'} Activity
             </Typography>
 
             <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -48,7 +56,7 @@ export default function ActivityForm({ activity, closeForm }:Props) {
                 <TextField name="venue" label='Venue' defaultValue ={activity?.venue} />
 
                 <Box sx={{ display:'flex', justifyContent:'end', gap: 3 }}>
-                    <Button onClick={closeForm} color='inherit'>Cancel</Button>
+                    <Button component={Link} to="/" color='inherit'>Cancel</Button>
                     <Button type='submit' color='success' variant='contained' loading={updateActivity.isPending || createActivity.isPending}>Submit</Button>
                 </Box>
             </Box>

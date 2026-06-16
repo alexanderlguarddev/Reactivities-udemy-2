@@ -1,12 +1,12 @@
 import { Button, Card, CardActions, CardContent, Typography, Chip, Box } from "@mui/material"
 import { useActivities } from "../../../lib/hooks/useActivities";
+import { Link } from "react-router";
 
 type Props = {
     activity: Activity;
-    selectActivity: (id: string) => void;
 }
 
-export default function ActivityCard({activity, selectActivity} : Props) {
+export default function ActivityCard({activity} : Props) {
 
   const { deleteActivity } = useActivities();
 
@@ -22,7 +22,7 @@ export default function ActivityCard({activity, selectActivity} : Props) {
         <Chip label={activity.category} variant="outlined"></Chip>
         <Box sx={{ display: 'flex', flexDirection: 'row', gap: 3 }}>
           <Button size="medium" variant="outlined" color="error" onClick={() => deleteActivity.mutate( activity.id )} loading={deleteActivity.isPending}>Delete</Button>
-          <Button size="medium" variant="contained" onClick={() => selectActivity( activity.id )}>View</Button>
+          <Button component={Link} size="medium" variant="contained" to={`/activities/${activity.id}`}>View</Button>
         </Box>
       </CardActions>
     </Card>
